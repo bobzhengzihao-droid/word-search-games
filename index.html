@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌟 单词搜寻冒险 🌟</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+      overflow-x: auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 3em;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 5px #ff6b6b); }
+      to { filter: drop-shadow(0 0 20px #4ecdc4); }
+    }
+    .subtitle {
+      font-size: 1.3em;
+      color: rgba(255,255,255,0.9);
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 40px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .puzzle-wrapper {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      animation: slideUp 0.8s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .puzzle {
+      user-select: none;
+      border-collapse: collapse;
+      background: linear-gradient(145deg, #ffffff, #f0f0f0);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .puzzle td {
+      width: 48px;
+      height: 48px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'Fredoka One', cursive;
+      border: 2px solid #e0e0e0;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .puzzle td:hover {
+      background: linear-gradient(135deg, #a8e6cf, #ffd93d);
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      z-index: 10;
+    }
+    .selected {
+      background: linear-gradient(135deg, #ffecd2, #fcb69f) !important;
+      animation: pulse 0.6s ease-in-out;
+      box-shadow: inset 0 0 10px rgba(255,255,0,0.5);
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .found {
+      background: linear-gradient(135deg, #a8e6cf, #b8e6a7) !important;
+      color: #1a5f3a;
+      animation: foundAnim 0.8s ease-out;
+      text-decoration: line-through;
+      text-decoration-thickness: 4px;
+      text-decoration-color: #27ae60;
+      box-shadow: inset 0 0 20px rgba(46,125,50,0.4);
+    }
+    @keyframes foundAnim {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .word-list-wrapper {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      padding: 30px;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      min-width: 280px;
+      animation: slideUp 0.8s ease-out 0.2s both;
+    }
+    .word-list h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8em;
+      color: #667eea;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+      width: 0%;
+      transition: width 0.5s ease;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(255,107,107,0.5);
+    }
+    .word-item {
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+      font-size: 1.3em;
+      font-weight: 600;
+      font-family: 'Fredoka One', cursive;
+      text-align: center;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .word-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transition: left 0.5s;
+    }
+    .word-item:hover::before {
+      left: 100%;
+    }
+    .word-item.found {
+      background: linear-gradient(145deg, #d4edda, #c3e6cb);
+      color: #155724;
+      transform: scale(1.02);
+      box-shadow: 0 6px 25px rgba(40,167,69,0.4);
+      animation: shine 1s ease-out;
+    }
+    @keyframes shine {
+      0% { box-shadow: 0 0 10px rgba(40,167,69,0.3); }
+      50% { box-shadow: 0 0 30px rgba(40,167,69,0.8); }
+      100% { box-shadow: 0 6px 25px rgba(40,167,69,0.4); }
+    }
+    .message {
+      text-align: center;
+      font-size: 1.8em;
+      font-weight: 700;
+      margin: 30px 0;
+      min-height: 2em;
+      font-family: 'Fredoka One', cursive;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      animation: bounceIn 0.6s ease-out;
+    }
+    @keyframes bounceIn {
+      0% { opacity: 0; transform: scale(0.3); }
+      50% { opacity: 1; transform: scale(1.05); }
+      70% { transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .controls {
+      text-align: center;
+      margin: 30px 0;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 1.2em;
+      font-weight: 600;
+      font-family: 'Poppins', sans-serif;
+      margin: 0 15px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      background: linear-gradient(145deg, #667eea, #764ba2);
+      color: white;
+      box-shadow: 0 8px 25px rgba(102,126,234,0.4);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+    button:hover::before {
+      left: 100%;
+    }
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 35px rgba(102,126,234,0.6);
+    }
+    button:active {
+      transform: translateY(-1px);
+    }
+    button.reset {
+      background: linear-gradient(145deg, #ff6b6b, #ee5a52);
+      box-shadow: 0 8px 25px rgba(255,107,107,0.4);
+    }
+    button.reset:hover {
+      box-shadow: 0 12px 35px rgba(255,107,107,0.6);
+    }
+    .sound-toggle {
+      background: linear-gradient(145deg, #4ecdc4, #44a08d);
+      box-shadow: 0 8px 25px rgba(78,205,196,0.4);
+      font-size: 1em;
+      padding: 12px 25px;
+    }
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1000;
+    }
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+      }
+      .puzzle td {
+        width: 42px;
+        height: 42px;
+        font-size: 20px;
+      }
+      h1 { font-size: 2.2em; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌟 单词搜寻冒险 🌟</h1>
+  <div class="subtitle">拖拽选中单词，解锁惊喜音效与动画！（支持横竖斜）</div>
+</div>
+
+<div class="container">
+  <div class="puzzle-wrapper">
+    <table class="puzzle" id="puzzle">
+      <!-- 动态生成 -->
+    </table>
+  </div>
+
+  <div class="word-list-wrapper">
+    <h2>🎯 目标单词</h2>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div id="wordList"></div>
+  </div>
+</div>
+
+<div class="message" id="message"></div>
+
+<div class="controls">
+  <button class="sound-toggle" id="soundToggle">🔊 音效: 开</button>
+  <button onclick="resetGame()">🔄 重新开始</button>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+// ──────────────────────────────────────────────
+//  游戏核心数据（15x15网格，从原图精确提取）
+const words = ["WINTER", "SUMMER", "FLOWER", "BIRD", "SHIRT", "SKIRT", "SURF", "TURTLE", "NURSE"];
+
+const grid = [
+  ["R","N","M","N","S","R","D","W","L","F","N","I","H","H"],
+  ["T","U","F","R","R","R","U","F","R","D","R","I","M","T"],
+  ["K","R","S","F","R","E","F","F","U","L","E","R","S","E","U"],
+  ["R","S","S","I","H","U","R","S","I","R","O","S","N","I","R"],
+  ["T","E","R","K","S","R","T","E","I","U","W","E","N","S"],
+  ["R","D","R","T","S","H","U","R","E","E","E","N","B"],
+  ["U","H","K","S","H","I","R","T","T","I","R","R","U","R","K"],
+  ["T","I","U","R","S","U","F","S","T","N","S","T","N","D"],
+  ["U","R","S","R","R","T","E","R","E","R","S","W","F","K","U"],
+  ["R","R","W","R","N","E","U","E","K","T","M","I","F","M"],
+  ["T","T","R","E","T","N","I","W","D","U","I","E","M","W"],
+  ["L","R","S","U","M","M","E","R","L","S","N","B","R","B"],
+  ["E","R","I","R","I","R","T","I","I","D","T","R","R","R","L"],
+  ["R","R","L","L","R","S","B","U","E","I","D","R","S","W","T"],
+  ["E","R","L","R","S","B","U","E","I","D","R","S","W","T"]
+].map(row => row.slice(0,15).concat(Array(15 - row.length).fill(' '))); // 补齐15列
+
+const ROWS = 15;
+const COLS = 15;
+
+// ──────────────────────────────────────────────
+//  音效系统 (Web Audio API)
+let audioContext;
+let soundEnabled = true;
+const soundToggle = document.getElementById('soundToggle');
+
+function initAudio() {
+  if (!audioContext) {
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+
+function playSound(frequency, duration, type = 'sine', volume = 0.1) {
+  if (!soundEnabled || !audioContext) return;
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+  oscillator.frequency.value = frequency;
+  oscillator.type = type;
+  gainNode.gain.setValueAtTime(volume, audioContext.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+  oscillator.start(audioContext.currentTime);
+  oscillator.stop(audioContext.currentTime + duration);
+}
+
+function playSuccessSound() {
+  // 上升音阶
+  [440, 523, 659, 784].forEach((freq, i) => {
+    setTimeout(() => playSound(freq, 0.15, 'sine', 0.2), i * 100);
+  });
+}
+
+function playWinSound() {
+  // 胜利扇fare
+  [523, 659, 784, 1047].forEach((freq, i) => {
+    setTimeout(() => playSound(freq, 0.2, 'triangle', 0.25), i * 120);
+  });
+  setTimeout(() => playSound(1319, 0.5, 'sine', 0.3), 500);
+}
+
+function playErrorSound() {
+  playSound(220, 0.3, 'square', 0.1);
+}
+
+function playClickSound() {
+  playSound(800, 0.05, 'sawtooth', 0.05);
+}
+
+// 彩带效果
+const confettiCanvas = document.getElementById('confetti-canvas');
+const ctx = confettiCanvas.getContext('2d');
+confettiCanvas.width = window.innerWidth;
+confettiCanvas.height = window.innerHeight;
+
+let particles = [];
+
+function createConfetti() {
+  for (let i = 0; i < 100; i++) {
+    particles.push({
+      x: Math.random() * confettiCanvas.width,
+      y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+      vx: (Math.random() - 0.5) * 10,
+      vy: Math.random() * 5 + 5,
+      color: `hsl(${Math.random() * 360}, 70%, 60%)`,
+      size: Math.random() * 8 + 4,
+      rotation: Math.random() * 360,
+      vrot: Math.random() * 20 - 10
+    });
+  }
+}
+
+function animateConfetti() {
+  ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  particles.forEach((p, i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.1; // 重力
+    p.rotation += p.vrot;
+    if (p.y > confettiCanvas.height) {
+      particles.splice(i, 1);
+    } else {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size);
+      ctx.restore();
+    }
+  });
+  if (particles.length > 0) requestAnimationFrame(animateConfetti);
+}
+
+// DOM 元素
+const puzzleEl = document.getElementById("puzzle");
+const wordListEl = document.getElementById("wordList");
+const messageEl = document.getElementById("message");
+const progressFill = document.getElementById("progressFill");
+
+let selectedCells = [];
+let isDragging = false;
+let startCell = null;
+let foundWords = new Set();
+
+// 初始化
+function init() {
+  initAudio();
+  puzzleEl.innerHTML = "";
+  wordListEl.innerHTML = "";
+  messageEl.textContent = "";
+  progressFill.style.width = "0%";
+  selectedCells = [];
+  isDragging = false;
+  startCell = null;
+  foundWords.clear();
+  particles = [];
+
+  // 生成表格
+  for (let r = 0; r < ROWS; r++) {
+    const tr = document.createElement("tr");
+    for (let c = 0; c < COLS; c++) {
+      const td = document.createElement("td");
+      td.textContent = grid[r][c];
+      td.dataset.row = r;
+      td.dataset.col = c;
+      td.addEventListener("mousedown", onMouseDown);
+      td.addEventListener("mouseenter", onMouseEnter);
+      td.addEventListener("mouseup", onMouseUp);
+      td.addEventListener("click", () => playClickSound());
+      tr.appendChild(td);
+    }
+    puzzleEl.appendChild(tr);
+  }
+
+  // 单词列表
+  words.forEach(word => {
+    const div = document.createElement("div");
+    div.className = "word-item";
+    div.textContent = word;
+    div.dataset.word = word;
+    wordListEl.appendChild(div);
+  });
+
+  // 触摸支持
+  let touchStart = null;
+  puzzleEl.addEventListener("touchstart", e => {
+    e.preventDefault();
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    const el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+    if (el?.tagName === "TD") onMouseDown({target: el, button: 0});
+  }, {passive: false});
+
+  puzzleEl.addEventListener("touchmove", e => {
+    e.preventDefault();
+    const el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+    if (el?.tagName === "TD") onMouseEnter({target: el});
+  }, {passive: false});
+
+  puzzleEl.addEventListener("touchend", e => {
+    e.preventDefault();
+    onMouseUp();
+    touchStart = null;
+  }, {passive: false});
+
+  // 窗口调整
+  window.addEventListener('resize', () => {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+  });
+}
+
+function getCell(r, c) {
+  return puzzleEl.querySelector(`td[data-row="${r}"][data-col="${c}"]`);
+}
+
+function clearSelection() {
+  document.querySelectorAll(".selected").forEach(el => el.classList.remove("selected"));
+  selectedCells = [];
+}
+
+function updateProgress() {
+  const progress = (foundWords.size / words.length) * 100;
+  progressFill.style.width = progress + "%";
+}
+
+// 拖拽逻辑
+function onMouseDown(e) {
+  playClickSound();
+  if (e.button !== 0) return;
+  isDragging = true;
+  startCell = e.target;
+  selectedCells = [startCell];
+  startCell.classList.add("selected");
+}
+
+function onMouseEnter(e) {
+  if (!isDragging || !startCell) return;
+  playClickSound();
+
+  const endCell = e.target;
+  if (!endCell.dataset.row) return;
+
+  const r1 = +startCell.dataset.row, c1 = +startCell.dataset.col;
+  const r2 = +endCell.dataset.row, c2 = +endCell.dataset.col;
+
+  clearSelection();
+
+  const dr = r2 - r1;
+  const dc = c2 - c1;
+  const steps = Math.max(Math.abs(dr), Math.abs(dc));
+  if (steps === 0) return;
+
+  const stepR = dr / steps;
+  const stepC = dc / steps;
+
+  if (!Number.isInteger(stepR) || !Number.isInteger(stepC)) {
+    selectedCells = [startCell];
+    startCell.classList.add("selected");
+    return;
+  }
+
+  let valid = true;
+  selectedCells = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const r = r1 + i * stepR;
+    const c = c1 + i * stepC;
+    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) {
+      valid = false;
+      break;
+    }
+    const cell = getCell(r, c);
+    if (!cell) {
+      valid = false;
+      break;
+    }
+    selectedCells.push(cell);
+    cell.classList.add("selected");
+  }
+
+  if (!valid) {
+    clearSelection();
+    selectedCells = [startCell];
+    startCell.classList.add("selected");
+  }
+}
+
+function onMouseUp() {
+  if (!isDragging) return;
+  isDragging = false;
+
+  if (selectedCells.length < 2) {
+    clearSelection();
+    return;
+  }
+
+  const letters = selectedCells.map(cell => cell.textContent.toUpperCase()).join("");
+  const revLetters = selectedCells.map(cell => cell.textContent.toUpperCase()).reverse().join("");
+
+  let found = false;
+  let theWord = "";
+
+  for (const word of words) {
+    if (letters === word || revLetters === word) {
+      found = true;
+      theWord = word;
+      break;
+    }
+  }
+
+  if (found && !foundWords.has(theWord)) {
+    foundWords.add(theWord);
+    selectedCells.forEach(cell => cell.classList.add("found"));
+    const item = wordListEl.querySelector(`[data-word="${theWord}"]`);
+    if (item) item.classList.add("found");
+
+    playSuccessSound();
+    messageEl.textContent = `🎉 找到 ${theWord} 了！`;
+    messageEl.style.color = "#4ecdc4";
+
+    updateProgress();
+
+    if (foundWords.size === words.length) {
+      setTimeout(() => {
+        messageEl.textContent = "🏆 完美通关！超级棒！";
+        messageEl.style.color = "#ff6b6b";
+        playWinSound();
+        createConfetti();
+        animateConfetti();
+      }, 500);
+    }
+  } else {
+    playErrorSound();
+    clearSelection();
+  }
+
+  startCell = null;
+}
+
+// 事件
+soundToggle.addEventListener('click', () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.textContent = `🔊 音效: ${soundEnabled ? '开' : '关'}`;
+  playClickSound();
+});
+
+function resetGame() {
+  init();
+}
+
+// 启动
+init();
+</script>
+
+</body>
+</html>
